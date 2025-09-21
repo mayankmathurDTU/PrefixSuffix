@@ -1,0 +1,21 @@
+https://www.geeksforgeeks.org/problems/roll-the-characters-of-a-string2127/1
+
+class Solution {
+  public:
+    // Function to find the new string obtained by rolling out characters.
+    string findRollOut(string& s, vector<int>& roll) {
+        int n = s.size(),m=roll.size();
+        vector<int> prefixArray(n+1,0);
+        for(int i=0 ; i<m ; i++){
+            prefixArray[0]++;
+            prefixArray[roll[i]]--;
+        }
+        int rollMe=0;
+        for(int i=0 ; i<n ; i++){
+            rollMe += prefixArray[i];
+            int temp = (s[i]-'a') + rollMe; 
+            s[i]='a'+temp%26;
+        }
+        return s;
+    }
+};
