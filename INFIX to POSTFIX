@@ -5,7 +5,7 @@ Prefix -> used in programming language called as LEST and tree data structures
 INFIX to POSTFIX ->
 
 # Traverse the infix expression from left to right
-# If the character is an operand, add it directly to the output
+# If the character is an operand, add it directly to the output, brackets gets added directly
 # If the character is an operator, pop higher or equal precedence operators, then push it
 # Handle brackets using stack, and finally pop all remaining operators
 
