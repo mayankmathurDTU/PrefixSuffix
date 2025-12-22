@@ -1,0 +1,166 @@
+# 1) Reverse the infix expression so we can process it from right to left.
+# 2) Swap '(' with ')' because brackets become incorrect after reversing.
+# 3) Use a stack to convert this modified expression into postfix form.
+# 4) While pushing operators, use precedence and associativity rules to pop correctly.
+# 5) Append operands directly to the output as they appear.
+# 6) Reverse the postfix result to get the final prefix expression.
+
+
+
+
+#include <bits/stdc++.h>              
+// Includes all standard C++ libraries like stack, string, algorithm
+
+using namespace std;                 
+// Allows using stack, string, etc. without writing std::
+
+int priority(char c) {               
+// Returns precedence of operators so stack knows who goes first
+    if (c == '+' || c == '-') return 1;   // + and - have lowest precedence
+    if (c == '*' || c == '/') return 2;   // * and / have higher precedence
+    if (c == '^') return 3;               // ^ has highest precedence
+    return -1;                            // Non-operator case
+}
+
+string infixToPrefix(string s) {
+
+    reverse(s.begin(), s.end());      
+    // Reverse infix expression to process it from right to left
+    // This allows us to reuse infix→postfix logic for prefix
+
+    for (int i = 0; i < s.size(); i++) {
+        // After reversing, brackets become incorrect, so we swap them
+        if (s[i] == '(') s[i] = ')';  // '(' becomes ')'
+        else if (s[i] == ')') s[i] = '('; // ')' becomes '('
+    }
+
+    stack<char> st;                   
+    // Stack stores operators and brackets temporarily
+
+    string ans = "";                  
+    // This will store postfix of reversed expression
+    // Later it will be reversed to get prefix
+
+    for (int i = 0; i < s.size(); i++) {
+
+        // If character is operand (letter or digit)
+        if ((s[i] >= 'A' && s[i] <= 'Z') ||
+            (s[i] >= 'a' && s[i] <= 'z') ||
+            (s[i] >= '0' && s[i] <= '9')) {
+
+            ans += s[i];              
+            // Operands always go directly to output
+        }
+
+        // If opening bracket
+        else if (s[i] == '(') {
+            st.push(s[i]);            
+            // Push '(' to stack to mark start of sub-expression
+        }
+
+        // If closing bracket
+        else if (s[i] == ')') {
+
+            // Pop all operators until matching '(' is found
+            while (!st.empty() && st.top() != '(') {
+                ans += st.top();      
+                // Add operators inside brackets to output
+                st.pop();
+            }
+
+            st.pop();                 
+            // Remove '(' from stack (not part of answer)
+        }
+
+        // If character is an operator
+        else {
+
+            // Special handling for '^' (right associative)
+            if (s[i] == '^') {
+
+                // Pop operators with higher OR equal precedence
+                // This ensures right associativity for prefix
+                while (!st.empty() && priority(s[i]) == priority(st.top())) {
+                    ans += st.top();
+                    st.pop();
+                }
+            }
+            else {
+                // For +, -, *, / (left associative)
+                // Pop only strictly higher precedence operators
+                while (!st.empty() && priority(s[i]) < priority(st.top())) {
+                    ans += st.top();
+                    st.pop();
+                }
+            }
+
+            st.push(s[i]);            
+            // Push current operator after popping required ones
+        }
+    }
+
+    while (!st.empty()) {             
+        // Pop any remaining operators from stack
+        ans += st.top();
+        st.pop();
+    }
+
+    reverse(ans.begin(), ans.end());  
+    // Reverse postfix to get final prefix expression
+
+    return ans;                       
+    // Return the correct prefix expression
+}
+
+
+
+# Here’s a concise summary of the two main questions about the infix-to-prefix conversion code:
+
+# 1) About the ^ (exponentiation) operator handling:
+# You asked why the code uses: priority(s[i]) <= priority(st.top())
+# (pop on higher or equal precedence) for ^, and whether it could be replaced
+# with just == (pop only on equal precedence), since ^ has the highest
+# precedence and nothing can be higher.
+# Answer: Yes, in this specific code (where ^ is strictly the highest),
+# <= and == are equivalent and both work correctly.
+# You can safely use == without any failure.
+
+# 2) About left-associative operators (+, -, *, /):
+# You asked why the code pops only strictly higher precedence operators:
+# priority(s[i]) < priority(st.top())
+# instead of also popping on equal precedence.
+# Answer: This is necessary for left associativity.
+# By not popping when precedence is equal, the newer (right-side) operator
+# stays on the stack longer and is output later, ensuring grouping like
+# (a - b) - c instead of a - (b - c).
+
+# These two comparisons (< for left-associative, <= or == for right-associative)
+# control the correct grouping direction in the expression.
+# They are the core reason the shunting-yard logic handles associativity correctly.
+-----------------------------------------------------------------------------------------------------
+
+
+# Associativity tells what happens when TWO SAME-PRECEDENCE operators appear together
+
+# LEFT associativity:
+# Evaluation happens from LEFT to RIGHT
+# Example:
+# a - b - c  →  (a - b) - c
+# Operators that are left-associative:
+# +  -  *  /
+
+# RIGHT associativity:
+# Evaluation happens from RIGHT to LEFT
+# Example:
+# a ^ b ^ c  →  a ^ (b ^ c)
+# Operators that are right-associative:
+# ^
+
+# Why this matters:
+# When converting infix to postfix/prefix using a stack,
+# associativity decides whether we pop operators on EQUAL precedence or not
+
+# Rule to remember:
+# Left-associative  → pop only if stack operator has HIGHER precedence
+# Right-associative → pop if stack operator has HIGHER or EQUAL precedence
+
