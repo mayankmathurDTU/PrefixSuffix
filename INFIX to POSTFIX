@@ -1,0 +1,110 @@
+Infix -> most ptogramming languages use this -> CPP JAVA
+Postfix -> used in stack based calculators
+Prefix -> used in programming language called as LEST and tree data structures
+
+INFIX to POSTFIX ->
+// Include all standard C++ libraries like stack, string, iostream
+#include <bits/stdc++.h>
+
+// Use standard namespace to avoid writing std:: repeatedly
+using namespace std;
+
+// Function to return precedence of operators
+int precedence(char c) {
+    // + and - have lowest precedence
+    if (c == '+' || c == '-') return 1;
+    // * and / have higher precedence
+    if (c == '*' || c == '/') return 2;
+    // ^ has highest precedence
+    if (c == '^') return 3;
+    // Non-operators return 0
+    return 0;
+}
+
+// Function to convert infix expression to postfix
+string infixToPostfix(string s) {
+
+    // Stack to store operators and brackets
+    stack<char> st;
+
+    // String to store final postfix answer
+    string ans = "";
+
+    // Length of input string
+    int n = s.length();
+
+    // Index variable to traverse string
+    int i = 0;
+
+    // Traverse the infix expression from left to right
+    while (i < n) {
+
+        // If current character is an operand (A-Z, a-z, 0-9)
+        if ((s[i] >= 'A' && s[i] <= 'Z') ||
+            (s[i] >= 'a' && s[i] <= 'z') ||
+            (s[i] >= '0' && s[i] <= '9')) {
+
+            // Operand goes directly to postfix output
+            ans += s[i];
+        }
+
+        // If opening bracket, push it to stack
+        else if (s[i] == '(') {
+            st.push(s[i]);
+        }
+
+        // If closing bracket, pop until matching '(' is found
+        else if (s[i] == ')') {
+
+            // Pop operators until '(' appears
+            while (!st.empty() && st.top() != '(') {
+                ans += st.top();
+                st.pop();
+            }
+
+            // Remove '(' from stack
+            st.pop();
+        }
+
+        // If operator is found
+        else {
+
+            // Pop operators with higher or equal precedence
+            while (!st.empty() && precedence(st.top()) >= precedence(s[i])) {
+                ans += st.top();
+                st.pop();
+            }
+
+            // Push current operator onto stack
+            st.push(s[i]);
+        }
+
+        // Move to next character
+        i++;
+    }
+
+    // Pop any remaining operators from stack
+    while (!st.empty()) {
+        ans += st.top();
+        st.pop();
+    }
+
+    // Return final postfix expression
+    return ans;
+}
+
+// Main function
+int main() {
+
+    // Declare string for infix input
+    string s;
+
+    // Read infix expression
+    cin >> s;
+
+    // Convert and print postfix expression
+    cout << infixToPostfix(s);
+
+    // Indicate successful execution
+    return 0;
+}
