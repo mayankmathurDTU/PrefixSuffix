@@ -1,0 +1,50 @@
+# ========= PREFIX → POSTFIX ALGORITHM (5–6 lines) =========
+# 1) Traverse the prefix expression from right to left.
+# 2) If operand comes, push it as a string into the stack.
+# 3) If operator comes, pop two operands from the stack.
+# 4) Form a new string: operand1 + operand2 + operator.
+# 5) Push this new string back into the stack.
+# 6) At the end, stack top is the postfix expression.
+
+
+
+#include <bits/stdc++.h>
+using namespace std;
+
+string prefixToPostfix(string s) {
+
+    stack<string> st;                 // stack to store postfix strings
+
+    for (int i = s.size() - 1; i >= 0; i--) {
+
+        // if operand, push as string
+        if ((s[i] >= 'A' && s[i] <= 'Z') ||
+            (s[i] >= 'a' && s[i] <= 'z') ||
+            (s[i] >= '0' && s[i] <= '9')) {
+
+            st.push(string(1, s[i])); // convert char to string and push
+        }
+        else {
+            // operator found
+            string op1 = st.top();    // first operand
+            st.pop();
+
+            string op2 = st.top();    // second operand
+            st.pop();
+
+            string exp = op1 + op2 + s[i];
+            // form postfix expression
+
+            st.push(exp);             // push back to stack
+        }
+    }
+
+    return st.top();                  // final postfix expression
+}
+
+int main() {
+    string s;
+    cin >> s;                         // prefix input
+    cout << prefixToPostfix(s);       // print postfix
+    return 0;
+}
